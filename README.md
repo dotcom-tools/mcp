@@ -21,8 +21,8 @@ link to the full result page (waterfall, video, Lighthouse report, maps).
 
 | Tool | What it does |
 |---|---|
-| `check_website`, `check_page_speed`, `check_ping`, `check_traceroute`, `check_dns`, `check_mail_server`, `check_email_blacklist`, `check_ftp_server`, `check_stream` | One tool per test, with its own settings and `locations` or `regions` (default 3 locations; DNS 1). Each says what it can't tell and what it costs; results add a `verdict`. No logins or headers. |
-| `run_test` | Low-level: any test with any settings (logins, headers, cookies), from chosen locations. Waits up to 60 s and returns a summary per location. |
+| `check_website`, `check_page_speed`, `check_ping`, `check_traceroute`, `check_dns`, `check_mail_server`, `check_email_blacklist`, `check_ftp_server`, `check_stream` | One tool per test, with its own settings and `locations` or `regions` (default 3 locations; DNS 1). Each says what it can't tell and what it costs; results add a `verdict`. |
+| `run_test` | Low-level: any test with the settings from `list_test_types`, from chosen locations. No tool takes credentials (logins, passwords, headers, cookies, request bodies); tests that need one run on the website or through the REST API. Waits up to 60 s and returns a summary per location. |
 | `get_test_result` | A test's summary, or every field for one location (`detail: "full"`). |
 | `list_tests` | Your recent tests. |
 | `list_test_types` | Every test type with its settings, cost and time limit. |
@@ -155,8 +155,8 @@ account, type the code and approve. The bridge then uses that sign-in; leave `DO
 
 - Each key can make 120 requests and start 10 tests a minute.
 - Only public addresses can be tested.
-- Test settings you pass (such as a login for an email server) are encrypted at rest and masked in results. The server
-  doesn't log tool arguments.
+- The tools take no credentials (passwords, logins, request headers, cookies or request bodies), so the assistant never
+  handles them. The server doesn't log tool arguments.
 - This package only relays messages between your client and the Dotcom-Tools server. It logs nothing but connection
   errors, to stderr.
 

@@ -37,8 +37,8 @@ ids) or `regions` (such as "Europe", "Asia" or "China"), `locationCount` (defaul
 (0-60, default 60). The same call within 5 minutes returns the earlier test without a new charge; after a change or a
 fix, pass `fresh: true` to measure again. For before/after comparisons, `list_tests` with `target` finds earlier tests
 and their settings. `run_test` takes
-`testType`, `target`, `locations`, `locationCount`, `options` (any settings, including logins and headers, which the
-check tools don't take) and `waitSeconds`. `get_test_result` takes `testId`, `detail` (`summary` or `full`) and
+`testType`, `target`, `locations`, `locationCount`, `options` (the test type's other settings from `list_test_types`;
+no credentials) and `waitSeconds`. `get_test_result` takes `testId`, `detail` (`summary` or `full`) and
 `location` (one name or id, with `full`).
 
 1. Pick the cheapest test that answers the question (table below).
@@ -100,8 +100,8 @@ its cached answer (that takes up to the record's TTL).
 
 **Mail.** Ask for the bounce message first: its SMTP code and text usually name the reason. Then `dnsbl` on the
 sending IP and `email` on the mail host (SMTP 25/587, IMAP, POP3; no email is sent); they answer different questions,
-so run both. In `email`, the first failing step is the problem (DNS, connect, greeting, STARTTLS/TLS, login); prefer
-checks without a login. In `dnsbl` (8 public lists), "listed" is a possible explanation (certain only if the
+so run both. In `email`, the first failing step is the problem (DNS, connect, greeting, STARTTLS/TLS); a login
+can only be tested on the Dotcom-Tools website. In `dnsbl` (8 public lists), "listed" is a possible explanation (certain only if the
 bounce cites that list; big providers such as Gmail use their own reputation data too); "refused" or "error" means
 that list didn't answer, not a listing. A `dns` test with `{"recordType":"TXT"}` shows whether SPF and DMARC
 records exist; Dotcom-Tools doesn't validate SPF, DKIM or DMARC.
@@ -124,9 +124,10 @@ records exist; Dotcom-Tools doesn't validate SPF, DKIM or DMARC.
 - **One-off checks only.** Checking any public site, API or domain is fine, including third-party services. Never scan
   address ranges, enumerate subdomains or ports, or run repeated high-volume checks; use LoadView for load testing and
   Dotcom-Monitor for 24/7 monitoring. Private and internal addresses are refused; IPv6 isn't supported yet.
-- **Credentials.** Don't ask the user to paste production passwords, mail or FTP logins, or secret URL tokens into the
-  chat; prefer checks without them, or a test account the user configures. Don't test URLs that carry secrets in the
-  query string.
+- **Credentials.** The MCP tools take no credentials: no passwords, mail or FTP logins, request headers, cookies or
+  request bodies, and no URLs with a user name or a token in the query string. Never ask the user for one in the chat.
+  When the question needs a login (a mail or FTP login, a page behind sign-in), offer the checks that need none and say
+  that the login test runs on the Dotcom-Tools website, where the user enters the login themselves.
 - **Credits.** Tests spend the account's credits (a free account has a daily allowance). If a test is refused for
   credits, check `get_credits` and tell the user; don't loop. With the user's OK, run it once with fewer locations or a
   cheaper test (`webserver` instead of `webspeed`).
